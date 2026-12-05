@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沖繩三天兩夜自駕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#0b5f7a,#0a3a4c);--sea2:light-dark(#127f9e,#0f5068);--bg:light-dark(#fbfaf7,#0f1416);--card:light-dark(#fff,#172024);--ink:light-dark(#1b2326,#e8eef0);--mute:light-dark(#5c6a6f,#9fb0b5);--line:light-dark(#e3e0d8,#2a363b);--tile:#d9472b;--d1:#f2a93b;--d2:#ff6b5a;--d3:#7ee0c3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.hn{font-family:Huninn,"PingFang TC",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--tile);outline-offset:2px}
+.small{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{background:var(--sea);color:#f3faf9}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5.4vw,52px)}
+.hero .sub{opacity:.85;margin:10px 0 22px;font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px;margin-bottom:22px}
+.stats b{display:block;font-family:Huninn,sans-serif;font-size:30px;font-weight:400;line-height:1.1;white-space:nowrap}
+.stats span{font-size:13px;opacity:.8}
+.fl{display:grid;gap:10px}
+.fl div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;background:rgba(255,255,255,.09);border-radius:14px;padding:12px 14px}
+.fl em{font-style:normal;background:var(--tile);border-radius:8px;padding:2px 8px;font-size:13px;align-self:start;white-space:nowrap}
+.fl strong{font-weight:600}.fl small{grid-column:2;opacity:.8;font-size:13px}
+.map{position:relative;aspect-ratio:3/4;max-height:640px;width:100%}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.legend button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff;font-size:14px}
+.legend button[aria-pressed=true]{background:#fff;color:var(--sea)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media(max-width:760px){.hgrid{grid-template-columns:1fr}.map{aspect-ratio:4/5;max-height:520px}}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav.tabs a{flex:none;text-decoration:none;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--sea);color:#fff}
+.view{display:none}.view.on{display:block}
+.daytabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.daytabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:6px}
+.dhead h2{font-size:clamp(26px,3.4vw,36px)}
+.route{color:var(--mute);margin:4px 0 20px}
+.stops{list-style:none;margin:0;padding:0;border-left:3px solid var(--line);margin-left:58px}
+.stops li{position:relative;padding:0 0 22px 22px}
+.stops li::before{content:"";position:absolute;left:-9px;top:8px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--dc,var(--tile))}
+.stops time{position:absolute;left:-80px;top:2px;width:62px;text-align:right;font-family:Huninn,sans-serif;font-size:20px;white-space:nowrap}
+.kind{display:inline-block;font-size:13px;border-radius:6px;padding:1px 8px;margin-right:6px;background:var(--line)}
+.stops h3{display:inline;font-size:19px}
+.stops p{margin:4px 0 0;color:var(--mute);max-width:68ch}
+.nav{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;text-decoration:none;background:var(--tile);color:#fff}
+@media(max-width:600px){.stops{margin-left:8px}.stops time{position:static;display:block;text-align:left;width:auto;font-size:17px}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h3{font-size:22px;margin-bottom:8px}
+.card ul{margin:8px 0 0;padding-left:20px}.card li{margin-bottom:6px}
+.sec{font-size:clamp(26px,3.4vw,36px);margin:0 0 16px}
+.price{font-family:Huninn,sans-serif;font-size:24px;color:var(--tile);white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="band hero" id="top"><div class="wrap hgrid">
+  <div>
+    <p class="small" style="color:#bfe3ea;margin:0 0 8px">2026 年 12 月 12 日（六）– 14 日（一）・台中 ⇄ 那霸</p>
+    <h1>沖繩三天兩夜<br>悠閒自駕</h1>
+    <p class="sub">海岸神社、鐘乳洞、古宇利大橋與琉球古蹟，兩晚海景飯店。</p>
+    <div class="stats">
+      <div><b>3 天</b><span>兩晚住宿</span></div>
+      <div><b>2 人</b><span>同行</span></div>
+      <div><b>約 220 km</b><span>總車程</span></div>
+      <div><b>2 間</b><span>海景飯店</span></div>
+    </div>
+    <div class="fl">
+      <div><em>去程</em><strong>12/12 星宇 JX302　13:15 RMQ → 15:45 OKA</strong><small>飛行 1 小時 30 分</small></div>
+      <div><em>回程</em><strong>12/14 星宇 JX313　20:30 OKA → 21:20 RMQ</strong><small>飛行 1 小時 50 分・18:00 前還車</small></div>
+    </div>
+  </div>
+  <div>
+    <div class="map"><svg id="map" role="img" aria-label="沖繩本島三日自駕路線圖"></svg></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</div></header>
+
+<nav class="tabs" aria-label="分頁"><div class="wrap">
+  <a href="#days">每日行程</a><a href="#drive">租車・住宿</a>
+</div></nav>
+
+<main>
+<section class="view band" id="v-days"><div class="wrap">
+  <div class="daytabs" id="daytabs"></div>
+  <div id="day"></div>
+</div></section>
+
+<section class="view band" id="v-drive"><div class="wrap">
+  <h2 class="sec">兩晚海景飯店</h2>
+  <div class="cards">
+    <article class="card"><p class="small">第一晚・12/12（六）・北谷</p><h3><a href="https://dormy-hotels.com/resort/hotels/okinawa/">The Beach Tower Okinawa</a></h3><p class="price">約 NT$4,134</p><p>共立維護（Dormy Inn 體系）。北谷日落海灘第一排，天然溫泉、免費停車，步行即達美國村。</p><a href="https://www.google.com/maps/search/?api=1&query=The+Beach+Tower+Okinawa">Google Maps 定位</a></article>
+    <article class="card"><p class="small">第二晚・12/13（日）・名護喜瀨</p><h3><a href="https://www.marriott.com/en-us/hotels/okacy-courtyard-okinawa-resort/overview/">沖繩萬怡度假酒店</a></h3><p class="price">約 NT$3,607</p><p>Courtyard by Marriott，2024 年新開幕。名護喜瀨與恩納交界海濱，離古宇利島近，第二晚不用趕回北谷。</p><a href="https://www.google.com/maps/search/?api=1&query=Courtyard+by+Marriott+Okinawa+Resort">Google Maps 定位</a></article>
+  </div>
+  <h2 class="sec" style="margin-top:40px">租車：K-Car 或 S 級小車</h2>
+  <div class="cards">
+    <article class="card"><h3>車型與價格</h3><p>兩人輕鬆自駕，K-Car（Spacia、Tanto）省油好停；S 級（Yaris、Roomy）馬力足、行李廂大。12 月平季含 CDW 約 <b style="white-space:nowrap">NT$1,100～1,600／天</b>。</p></article>
+    <article class="card"><h3>那霸機場營業所</h3><ul>
+      <li><a href="https://www.otsinternational.jp/otsrentacar/okinawa/office/toyosaki/">OTS 臨空豐崎</a>：中文服務，接駁 15–20 分，08:00–19:00（還車最晚 18:30）</li>
+      <li><a href="https://car.orix.co.jp/shops/?shops_pk=777">ORIX 那霸機場</a>：車況新、常有早鳥價，接駁約 20 分，09:00–19:00</li>
+      <li><a href="https://rental.timescar.jp/okinawa/shop/4701/">Times 那霸機場前店</a>：接駁僅 5 分，09:00–18:00（15:45 抵達要抓緊）</li></ul></article>
+    <article class="card"><h3>自駕提醒</h3><ul>
+      <li>台灣駕照正本＋日文譯本＋護照，缺一不可</li>
+      <li>加保 NOC 安心方案，約 ¥550–1,100／天</li>
+      <li>加租 ETC 卡（約 ¥330–550），那霸 IC ⇄ 許田 IC 過路費較現金便宜約 35%</li>
+      <li>回程日 18:00 前加滿 Regular（紅色油槍）還車</li></ul></article>
+  </div>
+</div></section>
+</main>
+<footer class="band small" style="border-top:1px solid var(--line)"><div class="wrap">價格與營業時間為規劃時的參考，出發前請再確認。</div></footer>
+
+<script>
+{
+const DAYS=[
+{date:"12/12（六）",title:"抵達那霸 → 波上宮 → 北谷入住",km:"約 25 km・開車 45–55 分",map:"https://www.google.com/maps/dir/%E9%82%A3%E9%9C%B8%E6%A9%9F%E5%A0%B4/%E6%B3%A2%E4%B8%8A%E5%AE%AE/The+Beach+Tower+Okinawa/%E5%8C%97%E8%B0%B7%E7%BE%8E%E5%9C%8B%E6%9D%91",stops:[
+{t:"15:45",k:"交通",n:"抵達那霸機場・取車",d:"搭租車公司接駁車取車，預計 17:00 出發。",ll:[26.196,127.646]},
+{t:"17:15",k:"景點",n:"波上宮",u:"http://naminouegu.jp/",d:"建於珊瑚礁懸崖上的琉球八社之首，傍晚看海景與鳥居夕陽；附近有投幣停車場。",ll:[26.221,127.671]},
+{t:"18:30",k:"住宿",n:"The Beach Tower Okinawa",u:"https://dormy-hotels.com/resort/hotels/okinawa/",d:"第一晚入住，停好車。",ll:[26.316,127.756]},
+{t:"19:30",k:"餐廳",n:"琉球之牛 北谷店",u:"https://www.u-shi.net/",d:"沖繩縣產和牛燒肉，建議官網先訂位；飯後到美國村海濱步道散步。"}]},
+{date:"12/13（日）",title:"鐘乳洞 → 萬座毛 → 古民家 → 古宇利島",km:"約 100 km・開車約 2 小時",map:"https://www.google.com/maps/dir/The+Beach+Tower+Okinawa/CAVE+OKINAWA/%E8%90%AC%E5%BA%A7%E6%AF%9B/%E7%99%BE%E5%B9%B4%E5%8F%A4%E5%AE%B6+%E5%A4%A7%E5%AE%B6+%E9%98%BF%E5%8F%A4%E8%B1%AC/%E5%8F%A4%E5%AE%87%E5%88%A9%E5%B3%B6/Courtyard+by+Marriott+Okinawa+Resort",stops:[
+{t:"08:45",k:"餐廳",n:"早餐・退房（Pork Tamago Onigiri）",u:"http://porktamago.com/",d:"飯店早餐，或順路買美國村分店的午餐肉煎蛋飯糰往北出發。",ll:[26.316,127.756]},
+{t:"09:15",k:"景點",n:"CAVE OKINAWA 鐘乳洞",u:"https://www.cave.okinawa/ch/about/",d:"宇流麻市石川的天然鐘乳洞，步道平緩，參觀約 30–40 分，有藍光打燈；免費停車。",ll:[26.42,127.83]},
+{t:"10:25",k:"景點",n:"萬座毛",u:"https://www.manzamo.jp/",d:"恩納村海岸地標，象鼻岩與綠草坪、東海海景。",ll:[26.505,127.851]},
+{t:"12:00",k:"餐廳",n:"百年古家 大家（阿古豬）",u:"https://ufuya.com/",d:"名護山林間的百年古民家，瀑布庭園旁吃沖繩麵、阿古豬涮涮鍋；建議線上預約。",ll:[26.61,128.01]},
+{t:"14:00",k:"景點",n:"古宇利島",u:"https://www.google.com/maps/place/?q=place_id:ChIJwcaPYjRY5DQRckPPCRBMRv4",d:"開過近 2 公里跨海大橋，古宇利海灘與心形岩拍照看海。",ll:[26.695,128.02]},
+{t:"16:30",k:"住宿",n:"沖繩萬怡度假酒店",u:"https://www.marriott.com/en-us/hotels/okacy-courtyard-okinawa-resort/overview/",d:"從古宇利島南下約 35 分；傍晚可到喜瀨海灘看夕陽。",ll:[26.545,127.932]},
+{t:"19:00",k:"餐廳",n:"名護／恩納晚餐",u:"https://ganaha-yakiniku.com/",d:"燒肉乃我那霸 名護本店、暖暮 名護店或琉球之牛 恩納店，離飯店 10–15 分。"}]},
+{date:"12/14（一）",title:"首里城 → 那霸午餐 → 齋場御嶽 → 還車返台",km:"約 95 km・開車約 2 小時 15 分",map:"https://www.google.com/maps/dir/Courtyard+by+Marriott+Okinawa+Resort/%E9%A6%96%E9%87%8C%E5%9F%8E/%E6%B2%96%E7%B9%A9%E9%BA%B5+EIBUN/%E9%BD%8B%E5%A0%B4%E5%BE%A1%E5%B6%BD/%E6%BF%B1%E9%82%8A%E7%9A%84%E8%8C%B6%E5%B1%8B/%E9%82%A3%E9%9C%B8%E6%A9%9F%E5%A0%B4",stops:[
+{t:"09:30",k:"交通",n:"早餐・退房南下",d:"走沖繩自動車道（許田 IC → 那霸 IC，約 50 分）。",ll:[26.545,127.932]},
+{t:"10:45",k:"景點",n:"首里城",u:"https://oki-park.jp/shurijo/",d:"世界遺產，守禮門、歡會門、瑞泉門與正殿重建見學，俯瞰那霸市區。",ll:[26.217,127.719]},
+{t:"12:30",k:"餐廳",n:"沖繩麵 EIBUN 或 琉家拉麵",u:"https://sobaeibun.okinawa/",d:"飯後到國際通買伴手禮（紅芋塔、雪鹽金楚糕）。",ll:[26.208,127.692]},
+{t:"14:30",k:"景點",n:"齋場御嶽",u:"https://okinawa-nanjo.jp/sefa/",d:"琉球最高聖地，巨岩與亞熱帶森林步道，遠眺久高島。",ll:[26.173,127.827]},
+{t:"16:00",k:"休息",n:"濱邊的茶屋 或 知念岬公園",u:"https://sachibaru.jp/",d:"懸崖海景木屋喝咖啡；若公休或時間緊，改去免門票的知念岬公園。",ll:[26.145,127.787]},
+{t:"18:00",k:"交通",n:"加滿油還車",d:"營業所 18:30–19:00 關門，搭接駁車到機場、辦退稅。",ll:[26.196,127.646]},
+{t:"20:30",k:"交通",n:"星宇 JX313 返回台中",d:"21:20 抵達台中國際機場。"}]}];
+const COL=["var(--d1)","var(--d2)","var(--d3)"],HEX=["#f2a93b","#ff6b5a","#7ee0c3"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let day=0;
+
+const ISL=[[26.08,127.66],[26.13,127.70],[26.15,127.80],[26.17,127.86],[26.21,127.80],[26.25,127.78],[26.30,127.84],[26.33,127.96],[26.38,127.86],[26.45,127.92],[26.52,128.02],[26.60,128.10],[26.68,128.16],[26.76,128.22],[26.87,128.27],[26.84,128.18],[26.75,128.09],[26.70,128.03],[26.71,127.93],[26.66,127.86],[26.62,127.89],[26.59,127.96],[26.53,127.92],[26.48,127.83],[26.44,127.72],[26.38,127.73],[26.31,127.75],[26.24,127.68],[26.20,127.64],[26.12,127.64]];
+const svg=$("#map");
+function drawMap(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const la1=26.92,la0=26.03,lo0=127.58,lo1=128.32,cx=0.895;
+  const sc=Math.min(W/((lo1-lo0)*cx),H/(la1-la0)),ox=(W-(lo1-lo0)*cx*sc)/2,oy=(H-(la1-la0)*sc)/2;
+  const P=([a,b])=>[ox+(b-lo0)*cx*sc,oy+(la1-a)*sc];
+  const d="M"+ISL.map(P).map(p=>p.map(n=>n.toFixed(1)).join(",")).join("L")+"Z";
+  let h=`<defs><filter id="sh"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#00222e" flood-opacity=".45"/></filter></defs>`;
+  h+=`<path d="${d}" fill="#eadfc8" stroke="#fff6e4" stroke-width="10" stroke-linejoin="round" opacity=".18"/>`;
+  h+=`<path d="${d}" fill="#f4ecdb" stroke="#d8c9a8" stroke-width="2" stroke-linejoin="round" filter="url(#sh)"/>`;
+  [["那霸",26.21,127.68],["北谷",26.31,127.76],["恩納",26.49,127.85],["名護",26.59,127.98],["南城",26.16,127.77]].forEach(([n,a,b])=>{const[x,y]=P([a,b]);h+=`<text x="${x+10}" y="${y-8}" font-size="12" fill="#7b6a4c">${n}</text>`});
+  DAYS.forEach((dd,i)=>{
+    const st=dd.stops.filter(s=>s.ll),ps=st.map(s=>P(s.ll));if(ps.length<2)return;
+    const on=i===day;
+    h+=`<polyline points="${ps.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${HEX[i]}" stroke-width="${on?5:3}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${on?"0":"6 6"}" opacity="${on?1:.35}"/>`;
+    if(on)ps.forEach(([x,y],j)=>{h+=`<circle cx="${x}" cy="${y}" r="11" fill="${HEX[i]}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" font-size="11" text-anchor="middle" fill="#1b2326" font-weight="700">${j+1}</text>`});
+  });
+  h+=`<text x="${W-14}" y="${H-14}" text-anchor="end" font-size="12" fill="#bfe3ea">示意圖・非實際比例路線</text>`;
+  svg.innerHTML=h;
+}
+const mapRO=new ResizeObserver(drawMap);mapRO.observe(svg);
+
+function renderTabs(){
+  $("#legend").innerHTML=DAYS.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===day}"><i style="background:${HEX[i]}"></i>Day ${i+1}</button>`).join("");
+  $("#daytabs").innerHTML=DAYS.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===day}">Day ${i+1}・${esc(d.date)}</button>`).join("");
+}
+function renderDay(){
+  const d=DAYS[day];
+  $("#day").innerHTML=`<div class="dhead"><div><p class="small" style="margin:0">Day ${day+1}・${esc(d.date)}</p><h2>${esc(d.title)}</h2></div><a class="nav" href="${esc(d.map)}">開啟 Google Maps 導航</a></div>
+  <p class="route">${esc(d.km)}</p>
+  <ol class="stops" style="--dc:${COL[day]}">${d.stops.map(s=>`<li><time>${esc(s.t)}</time><span class="kind">${esc(s.k)}</span><h3>${s.u?`<a href="${esc(s.u)}">${esc(s.n)}</a>`:esc(s.n)}</h3>${s.d?`<p>${esc(s.d)}</p>`:""}</li>`).join("")}</ol>`;
+}
+const VIEWS=["days","drive"];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"days";VIEWS.forEach(n=>$("#v-"+n).classList.toggle("on",n===v));document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+addEventListener("hashchange",route);
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button[data-d]");if(!b)return;
+  day=+b.dataset.d;renderTabs();renderDay();drawMap();
+  if(b.closest("#legend")&&location.hash!=="#days")location.hash="days";
+});
+route();renderTabs();renderDay();drawMap();
+}
+</script>
+</body>
+</html>
