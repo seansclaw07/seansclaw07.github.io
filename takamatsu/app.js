@@ -166,4 +166,15 @@ document.addEventListener('submit', async e => {
   else if (f.dataset.newck) { clear(); save(() => site.put(newId('c'), { t: 'check', g: f.dataset.newck, x: v.x, done: false, o })); }
   else if (f.id === 'exp') { const w = v.who, c = v.cur; clear(); f.cur.value = c; f.who.value = w; save(() => site.put(newId('e'), { t: 'exp', x: v.x, amt: +v.amt, cur: c, who: w, o })); }
 });
-const site = openSite({ id: SITE_ID, seed: SEED, onStatus: status, onChange: d => { D = d; draw(); } });
+// Shape each type must have; anything else in the database is ignored.
+const str = (...a) => a.every(x => x === undefined || typeof x === 'string'), n = x => typeof x === 'number';
+const SHAPE = {
+  stop: v => Number.isInteger(v.day) && v.day >= 0 && v.day < DAYS.length && n(v.o) && typeof v.n === 'string' && Object.hasOwn(KINDS, v.k) && str(v.tm, v.p, v.f, v.q)
+    && (v.ll == null || (Array.isArray(v.ll) && v.ll.length === 2 && Math.abs(v.ll[0]) <= 90 && Math.abs(v.ll[1]) <= 180)),
+  day: v => typeof v.title === 'string',
+  check: v => str(v.g, v.x) && !!v.g && n(v.o),
+  exp: v => typeof v.x === 'string' && n(v.amt) && v.amt > 0 && v.amt < 1e9 && ['JPY', 'TWD'].includes(v.cur) && typeof v.who === 'string' && n(v.o),
+  member: v => typeof v.n === 'string' && n(v.o),
+  cmt: v => str(v.x, v.by, v.stop) && n(v.o)
+};
+const site = openSite({ id: SITE_ID, seed: SEED, valid: v => Object.hasOwn(SHAPE, v.t) && SHAPE[v.t](v), onStatus: status, onChange: d => { D = d; draw(); } });

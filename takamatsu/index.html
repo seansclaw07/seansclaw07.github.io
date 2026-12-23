@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/leaflet/ https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com/ajax/libs/leaflet/ https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://cdnjs.cloudflare.com/ajax/libs/leaflet/; connect-src 'self' https://firestore.googleapis.com; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>高松岡山跨年自駕</title>
 <meta name="description" content="2026/12/30 到 2027/1/3，瀨戶內海五天四夜自駕行程">
@@ -12,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231f6a96'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23dd3f27'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" rel="stylesheet" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous">
 <style>
 :root{color-scheme:light;--paper:#f7f8f5;--sea:#1f6a96;--deep:#123449;--mist:#dbe7ec;--red:#dd3f27;--redtext:#c02f19;--stone:#566a76;--line:#c9d5da;--pad:clamp(20px,5vw,72px)}
 *{box-sizing:border-box}
@@ -139,11 +141,11 @@ dialog textarea{min-height:96px;resize:vertical}
   <p id="members" class="note" style="margin-top:16px"></p>
   <dl class="known"><div><dt>租車 5 天</dt><dd>¥51,381</dd></div><div><dt>四晚飯店</dt><dd>NT$11,522</dd></div><div><dt>高速費（ETC 估）</dt><dd>¥10,020</dd></div></dl><p class="note">這三項是已知費用，還沒算進分帳。</p></div>
   <div><p class="settle" id="settle"></p><ul class="exps" id="exps"></ul></div></div></section>
- <section class="wrap log"><h2>修改紀錄</h2><p class="note">有連結的人都能修改。改錯或誤刪，在這裡按「還原」。</p><button class="link" id="loadlog">看最近的修改</button><ul id="log"></ul></section>
+ <section class="wrap log"><h2>修改紀錄</h2><p class="note">有連結的人都能修改。改錯或誤刪，在這裡按「還原」。這個網站是公開的，請不要寫護照號碼、信用卡或密碼；刪掉的內容在這裡還是看得到。</p><button class="link" id="loadlog">看最近的修改</button><ul id="log"></ul></section>
 </main>
 <div id="status" role="status" hidden></div>
 <dialog id="dlg"></dialog>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script type="module" src="app.js?v=2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
