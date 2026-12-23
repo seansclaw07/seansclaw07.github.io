@@ -1,0 +1,26 @@
+rules_version = '2';
+// Anyone with the link may read and edit. No hard deletes, size limits on every write.
+// To freeze a site, create a document locks/{siteId} in the Firebase console.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function okSite(s) {
+      return s.matches('^[a-z0-9-]{3,40}$')
+        && !exists(/databases/$(database)/documents/locks/$(s));
+    }
+    function okDoc(d) {
+      return d.keys().hasOnly(['v', 'by', 'at', 'item'])
+        && d.v is string && d.v.size() <= 6000
+        && d.by is string && d.by.size() <= 30
+        && d.at == request.time;
+    }
+    match /sites/{s}/items/{id} {
+      allow read: if true;
+      allow create, update: if okSite(s) && id.matches('^[A-Za-z0-9_-]{1,40}$') && okDoc(request.resource.data);
+    }
+    match /sites/{s}/log/{id} {
+      allow read: if true;
+      allow create: if okSite(s) && okDoc(request.resource.data)
+        && request.resource.data.item is string && request.resource.data.item.size() <= 40;
+    }
+  }
+}
