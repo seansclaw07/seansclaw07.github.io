@@ -1,5 +1,5 @@
 import { openSite, myName, newId } from '../lib/sync.js';
-import { SITE_ID, DAYS, KINDS, GROUPS, SEED, CATS } from './data.js?v=6';
+import { SITE_ID, DAYS, KINDS, GROUPS, SEED, CATS } from './data.js?v=7';
 import { calm, anim, tween, coverCar, mapCar, swipe } from './fx.js?v=5';
 import { islands, columns, glyph } from './money.js?v=5';
 import { scene } from './art.js?v=5';
@@ -14,7 +14,8 @@ const nav = s => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIC
 let D = {}, state = 'connecting', open = new Set(), map, layer, lastFit = -1, car, mapKey, act = -1, drive;
 const flash = new Set(), ticked = new Set(), full = new Map(); // what to animate after the next draw
 const now = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
-let cur = Math.max(0, DAYS.findIndex(d => d.date === now));
+const from = /^#day([0-4])$/.exec(location.hash); // coming back from detail.html
+let cur = from ? +from[1] : Math.max(0, DAYS.findIndex(d => d.date === now));
 
 /* ---------- drawing ---------- */
 function draw() {
@@ -45,7 +46,7 @@ function drawDay() {
   const way = ss.filter(s => s.k !== 'fly').map(s => s.q || s.n);
   const dir = way.length > 1 ? `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(way[0])}&destination=${encodeURIComponent(way.at(-1))}&waypoints=${way.slice(1, -1).slice(0, 9).map(encodeURIComponent).join('%7C')}` : '';
   keep(el, `<h2>${esc(D['day' + cur]?.title)}</h2>
-   <div class="under">${dir ? `<a class="link" href="${dir}" target="_blank" rel="noopener">用 Google Maps 開整天路線</a>` : ''}<button class="link ed" data-title>改標題</button><button class="link ed" data-add>加一站</button></div>
+   <div class="under">${dir ? `<a class="link" href="${dir}" target="_blank" rel="noopener">用 Google Maps 開整天路線</a>` : ''}<a class="link" href="detail.html#day${cur}">這天的詳細說明</a><button class="link ed" data-title>改標題</button><button class="link ed" data-add>加一站</button></div>
    <ol>${ss.map((s, i) => {
     const c = cm.filter(x => x.stop === s.id);
     return `<li class="stop k-${esc(s.k)}" id="${s.id}"><span class="num">${i + 1}</span><div><div class="when">${esc(s.tm)}${s.tm ? '，' : ''}${KINDS[s.k] || ''}</div><h3>${esc(s.n)}</h3>${pass(s)}
@@ -267,3 +268,4 @@ const site = openSite({ id: SITE_ID, seed: SEED, valid: v => Object.hasOwn(SHAPE
   addEventListener('scroll', () => { wait ||= requestAnimationFrame(onScroll); }, { passive: true }); addEventListener('resize', onScroll); onScroll();
   let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; drawMoney(true); } });
 }
+if (from) $('#plan').scrollIntoView({ behavior: 'instant' });
