@@ -97,8 +97,19 @@ input:not([type=checkbox]),select,textarea{background:#fff;border:1.5px solid va
 .btn{background:var(--deep);color:#fff;min-height:46px;padding:8px 20px;font-weight:700;white-space:nowrap}
 .btn:hover{background:var(--sea)}.btn.out{background:none;color:var(--deep);box-shadow:inset 0 0 0 2px var(--deep)}
 
+/* day scenes */
+.art{height:clamp(170px,23vw,320px);overflow:hidden;background:var(--mist)}.art svg{display:block;width:100%;height:100%}
+.spin{animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
+.flow{animation:drift80 9s linear infinite}@keyframes drift80{to{transform:translateX(80px)}}
+.gondola{animation:gondola 16s ease-in-out infinite alternate}@keyframes gondola{to{transform:translate(344px,-157px)}}
+.cross{transform:translateX(480px);animation:cross 15s linear infinite}@keyframes cross{from{transform:translateX(-60px)}to{transform:translateX(1260px)}}
+.rise{animation:sunrise 2.2s cubic-bezier(.2,.8,.3,1) both}@keyframes sunrise{from{transform:translateY(130px)}}
+.boat{transform:translateX(480px);animation:boat 26s ease-in-out infinite alternate}@keyframes boat{from{transform:translateX(330px)}to{transform:translateX(860px)}}
+.sway{animation:sway 5s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2.5deg)}}
+.plane{transform:translate(690px,112px) rotate(-16deg);animation:fly 3.2s cubic-bezier(.2,.7,.3,1) both}@keyframes fly{from{transform:translate(330px,170px) rotate(-5deg)}}
+
 /* lists on the sea */
-.lists{background:var(--sea);color:#fff;padding-block:clamp(48px,7vw,96px)}
+.lists{position:relative;background:var(--sea);color:#fff;padding-block:clamp(48px,7vw,96px)}
 .lists h2,.money h2,.log h2{font-size:clamp(32px,4.4vw,56px);font-weight:900;line-height:1.2;margin-bottom:28px}
 .groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:36px 48px}
 .grp{position:relative}
@@ -111,17 +122,40 @@ input:not([type=checkbox]),select,textarea{background:#fff;border:1.5px solid va
 .ck input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:var(--red)}
 .ck.done span{text-decoration:line-through;opacity:.75}
 .x{min-width:44px;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.lists::before{content:"";position:absolute;inset:auto 0 100%;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='18'%3E%3Cpath d='M0 18V9q24-14 48 0t48 0v9z' fill='%231f6a96'/%3E%3C/svg%3E") 0 100%/96px 18px;animation:tide 7s linear infinite}@keyframes tide{to{background-position:96px 100%}}
 .lists .row input{background:transparent;border-color:#fff;color:#fff}.lists .row input::placeholder{color:#d9e8f0}
 .lists .btn{background:#fff;color:var(--deep)}.lists :focus-visible,.days :focus-visible{outline-offset:-3px;outline-color:var(--red)}.lists :focus-visible{outline-color:#fff}
 
-.money{padding-block:clamp(48px,7vw,96px)}
-.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(32px,6vw,96px)}
-form.exp{display:grid;grid-template-columns:1fr 1fr;gap:12px}form.exp label.w,form.exp button{grid-column:1/-1}
-label span.l{display:block;font-size:15px;color:var(--stone)}
-.settle{font-size:22px;font-weight:700;line-height:1.5;margin-bottom:20px}
-.exps li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 14px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.money{padding-block:clamp(48px,7vw,96px) clamp(40px,6vw,80px)}
+.money h3{font-size:24px;line-height:1.3}
+.sum{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 48px;flex-wrap:wrap;margin-bottom:28px}.sum h2{margin-bottom:0}
+.total{font-size:clamp(52px,10vw,136px);font-weight:900;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.side p{line-height:1.6;margin-top:12px}
+.cur{display:inline-grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 0 0 2px var(--deep)}.cur button{min-height:46px;padding:0 24px;font-weight:700;transition:background .2s,color .2s}.cur [aria-pressed=true]{background:var(--deep);color:#fff}
+.arch{position:relative;margin:0 0 clamp(40px,6vw,72px);background:var(--sea);color:#fff;overflow:hidden}
+#isles{display:block;width:100%;height:clamp(420px,42vw,600px)}.arch figcaption{padding-block:0 18px;font-size:16px}
+#calm{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:22px;font-weight:700}
+.isle{cursor:pointer;outline:none;transition:opacity .3s}.isle.dim{opacity:.45}.hit{fill:transparent}
+.ground{fill:var(--paper);transition:fill .3s}.shoal{fill:#ffffff24;transform:scale(1.13)}.isle:hover .shoal,.isle:focus-visible .shoal{fill:#ffffff66}.isle.sel .ground{fill:var(--red)}
+.mark,.gl{fill:var(--deep);stroke:var(--deep);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:fill .3s,stroke .3s}.cut{fill:var(--paper);stroke:none}.isle.sel .mark{fill:#fff;stroke:#fff}.isle.sel .cut{fill:var(--red)}
+.isle text{font-size:16px;font-weight:700;pointer-events:none}.isle .on{fill:var(--deep);font-size:19px}.isle .off{fill:#fff}.isle.sel .on{fill:#fff}.isle .am{font-weight:500;font-variant-numeric:tabular-nums}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(32px,6vw,96px)}
+.cols{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:230px;margin:12px 0 48px;border-bottom:0}
+.col{display:grid;grid-template-rows:auto 1fr auto;align-items:end;min-width:0;text-align:center;font-size:15px;transition:opacity .3s}.col.dim{opacity:.5}
+.cv{font-variant-numeric:tabular-nums;font-weight:500;grid-row:1;align-self:end;min-height:26px;transform:translateY(calc((1 - var(--h,0))*150px));transition:transform .6s cubic-bezier(.2,.9,.3,1)}
+.bar{height:150px;background:var(--sea);border-radius:4px 4px 0 0;clip-path:inset(calc((1 - var(--h,0))*100%) 0 0 round 4px 4px 0 0);transition:clip-path .6s cubic-bezier(.2,.9,.3,1),background .3s}
+.cd{border-top:2px solid var(--deep);margin-inline:-4px;padding-top:6px;min-height:36px;font-weight:700}.col:hover .bar{background:var(--deep)}.col.sel .bar{background:var(--red)}
+form.exp{display:grid;grid-template-columns:1fr 1fr;gap:12px}form.exp .w,form.exp .btn{grid-column:1/-1}
+label span.l,legend.l{display:block;font-size:15px;color:var(--stone);padding:0}
+.cats{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cats legend{margin-bottom:4px}
+.cats label{position:relative}.cats input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;min-height:0}
+.cats span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;box-shadow:inset 0 0 0 1.5px var(--stone);background:#fff;font-weight:500;transition:background .2s,color .2s}
+.cats input:checked+span{background:var(--deep);color:#fff;box-shadow:none}.cats input:checked+span .gl{fill:#fff;stroke:#fff}.cats input:checked+span .cut{fill:var(--deep)}.cats input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+.gl{width:26px;height:23px;flex:none}
+.exhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;border-bottom:2px solid var(--deep);padding-bottom:8px}.exhead h3{flex:1 1 auto}.exhead b{font-size:22px;font-variant-numeric:tabular-nums}
+.exps li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:0 14px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}.exps span{overflow-wrap:anywhere;line-height:1.45}
+.exps .dh{display:block;border:0;padding:18px 0 2px;font-weight:700;color:var(--stone);font-size:16px}.exps .none{display:block}
 .exps small{display:block;color:var(--stone);font-size:15px}.exps b{font-variant-numeric:tabular-nums}
-.known{margin-top:32px}.known div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0}.known dt{color:var(--stone)}.known dd{font-variant-numeric:tabular-nums;text-align:right}
 .log{padding-bottom:72px}.log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;border-bottom:1px solid var(--line);padding:8px 0;align-items:center}
 .log small{display:block;color:var(--stone);font-size:15px}
 .note{color:var(--stone);font-size:16px;max-width:38em}
@@ -139,7 +173,8 @@ dialog textarea{min-height:96px;resize:vertical}
  .days button{font-size:clamp(18px,5.2vw,26px)}.days small{font-size:13px}
  .plan{gap:24px;padding-block:24px 40px}.stop{gap:0 12px}.stop h3{font-size:21px}
  dialog .foot{bottom:-20px;padding-bottom:20px;margin-bottom:-20px}dialog{padding:20px}dialog form>.h.t{grid-column:1/-1}
- .log li{grid-template-columns:1fr;gap:0}.exps li{gap:0 10px}.title b{font-size:22px}.title p{font-size:16px}
+ .log li{grid-template-columns:1fr;gap:0}.exps li{gap:0 10px;grid-template-columns:26px minmax(0,1fr) auto auto}
+ #isles{height:520px}.cols{gap:6px}.col{font-size:14px}.sum{align-items:flex-start;flex-direction:column}.title b{font-size:22px}.title p{font-size:16px}
  .sea{aspect-ratio:1/1;min-height:0}.port text{font-size:33px;stroke-width:8px}.route,.port circle{stroke-width:8}
 
  body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
@@ -150,7 +185,7 @@ dialog textarea{min-height:96px;resize:vertical}
  body:has(:is(input:not([type=checkbox]),textarea,select):focus) .dock{display:none}
  #status{bottom:calc(70px + env(safe-area-inset-bottom))}
  dialog{margin:auto auto 0;width:100vw;max-width:none;max-height:92dvh}dialog[open]{animation-name:sheet}
- .title .count b{font-size:46px}.title .count{font-size:17px;margin-bottom:8px}#day{touch-action:pan-y pinch-zoom}
+ .title .count b{font-size:46px}.title .count{font-size:17px;margin-bottom:8px}#plan,#map{touch-action:pan-y pinch-zoom}
  .plan{grid-template-columns:1fr}.mapbox{order:-1;min-width:0}#map{position:relative;top:0;height:min(300px,42svh)}.mgrid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -164,22 +199,24 @@ dialog textarea{min-height:96px;resize:vertical}
 </header>
 <nav class="days" aria-label="選擇日期"><div class="wrap" role="tablist" id="tabs"></div></nav>
 <main>
- <section class="wrap plan" id="plan"><div id="day" aria-live="off"></div><div class="mapbox"><div id="map"></div></div></section>
+ <section id="plan"><div class="art" id="art"></div><div class="wrap plan"><div id="day" aria-live="off"></div><div class="mapbox"><div id="map"></div></div></div></section>
  <section class="lists" id="lists"><div class="wrap"><h2>清單</h2><div class="groups" id="groups"></div></div></section>
- <section class="wrap money" id="money"><h2>分帳</h2><div class="mgrid"><div><form class="exp" id="exp">
-  <label class="w"><span class="l">花在哪裡</span><input name="x" required maxlength="80" placeholder="例如：與島午餐"></label>
-  <label><span class="l">金額</span><input name="amt" required type="number" min="1" step="1" inputmode="numeric"></label>
-  <label><span class="l">幣別</span><select name="cur"><option value="JPY">日圓</option><option value="TWD">台幣</option></select></label>
-  <label class="w"><span class="l">誰先付</span><select name="who"></select></label><button class="btn">加入這筆</button></form>
-  <p id="members" class="note" style="margin-top:16px"></p>
-  <dl class="known"><div><dt>租車 5 天</dt><dd>¥51,381</dd></div><div><dt>四晚飯店</dt><dd>NT$11,522</dd></div><div><dt>高速費（ETC 估）</dt><dd>¥10,020</dd></div></dl><p class="note">這三項是已知費用，還沒算進分帳。</p></div>
-  <div><p class="settle" id="settle"></p><ul class="exps" id="exps"></ul></div></div></section>
+ <section class="money" id="money">
+  <div class="wrap sum"><div><h2>記帳</h2><p class="total" id="total"></p></div><div class="side"><div class="cur" role="group" aria-label="顯示幣別"><button data-cur="TWD">台幣</button><button data-cur="JPY">日圓</button></div><p id="facts"></p><button class="link ed" id="rate"></button></div></div>
+  <figure class="arch"><svg id="isles" role="group" aria-label="各類花費"><rect class="waves" x="-200" y="-100" width="3200" height="1200" fill="url(#w)"/><g class="set"></g></svg><p id="calm" hidden>海上還沒有島。記一筆，就會冒出一座。</p><figcaption class="wrap">島的面積就是花費。點一座島，看那一類的明細。</figcaption></figure>
+  <div class="wrap mgrid"><div><h3>每天花多少</h3><div class="cols" id="bars"></div>
+  <form class="exp" id="exp"><h3 class="w">記一筆</h3>
+   <label class="w"><span class="l">花在哪裡</span><input name="x" required maxlength="80" placeholder="例如：與島午餐"></label>
+   <label><span class="l">金額</span><input name="amt" required type="number" min="1" max="99999999" step="1" inputmode="numeric"></label>
+   <label><span class="l">幣別</span><select name="cur"><option value="JPY">日圓</option><option value="TWD">台幣</option></select></label>
+   <div class="w" id="excat"></div><label class="w"><span class="l">哪一天</span><select name="day"></select></label><button class="btn">記下來</button></form></div>
+  <div><div class="exhead" id="exhead"></div><ul class="exps" id="exps"></ul></div></div></section>
  <section class="wrap log"><h2>修改紀錄</h2><p class="note">有連結的人都能修改。改錯或誤刪，在這裡按「還原」。這個網站是公開的，請不要寫護照號碼、信用卡或密碼；刪掉的內容在這裡還是看得到。</p><button class="link" id="loadlog">看最近的修改</button><ul id="log"></ul></section>
 </main>
-<nav class="dock" aria-label="頁面區塊"><a href="#plan">行程</a><a href="#lists">清單<b id="left"></b></a><a href="#money">分帳</a></nav>
+<nav class="dock" aria-label="頁面區塊"><a href="#plan">行程</a><a href="#lists">清單<b id="left"></b></a><a href="#money">記帳</a></nav>
 <div id="status" role="status" hidden></div>
 <dialog id="dlg"></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous"></script>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>
