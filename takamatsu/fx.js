@@ -43,15 +43,15 @@ export function mapCar(L, layer, track, from, onMove) {
   } };
 }
 
-// Swipe left/right to change day. Ignores the map, form fields and the browser's own edge swipe.
-export function swipe(el, step) {
+// Swipe left/right to change day. Ignores form fields, pinches and the browser's own edge swipe.
+export function swipe(zone, el, step) {
   let x, y, on = false, side = false;
-  el.addEventListener('touchstart', e => { const p = e.touches[0]; on = e.touches.length === 1 && p.clientX > 28 && p.clientX < innerWidth - 28 && !e.target.closest('input,textarea,select'); side = false; x = p.clientX; y = p.clientY; }, { passive: true });
-  el.addEventListener('touchmove', e => {
+  zone.addEventListener('touchstart', e => { const p = e.touches[0]; on = e.touches.length === 1 && !document.querySelector('dialog[open]') && p.clientX > 28 && p.clientX < innerWidth - 28 && !e.target.closest('input,textarea,select'); side = false; x = p.clientX; y = p.clientY; }, { passive: true });
+  zone.addEventListener('touchmove', e => {
     if (!on) return; const p = e.touches[0], dx = p.clientX - x, dy = p.clientY - y;
     if (!side) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { on = false; return; } if (Math.abs(dx) > 14 && Math.abs(dx) > 1.8 * Math.abs(dy)) side = true; }
     if (side && !calm) el.style.transform = `translateX(${dx * .35}px)`;
   }, { passive: true });
   const end = e => { if (on && side) { const dx = e.changedTouches[0].clientX - x; el.style.transform = ''; if (e.type === 'touchend' && Math.abs(dx) > 64) step(dx < 0 ? 1 : -1); else anim(el, [{ transform: `translateX(${dx * .35}px)` }, { transform: 'none' }], { duration: 220 }); } on = false; };
-  el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+  zone.addEventListener('touchend', end); zone.addEventListener('touchcancel', end);
 }

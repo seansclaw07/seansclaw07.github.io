@@ -1,0 +1,33 @@
+// One flat illustration per day. Drawn in a 1200x300 frame; phones see the middle ~690 units.
+const roof = (x, y, w, h = 20) => `<path d="M${x - w / 2 - 14} ${y}q12-2 20-${h}h${w - 12}q8 ${h - 2} 20 ${h}z"/>`;
+const spiral = (r, turns) => { let d = ''; for (let i = 0; i <= turns * 24; i++) { const a = i / 24 * 2 * Math.PI, q = r * i / (turns * 24); d += (i ? 'L' : 'M') + (q * Math.cos(a)).toFixed(1) + ' ' + (q * Math.sin(a)).toFixed(1); } return d; };
+const whirl = (x, y, r) => `<g transform="translate(${x} ${y}) scale(1 .42)"><g class="spin"><path d="${spiral(r, 3)}" fill="none" stroke="#f7f8f5" stroke-width="7" stroke-linecap="round"/><path d="${spiral(r * .86, 3)}" fill="none" stroke="#8fb9ce" stroke-width="5" stroke-linecap="round" transform="rotate(150)"/></g></g>`;
+const kura = (x, w, h) => `<g transform="translate(${x} 0)"><rect y="${228 - h}" width="${w}" height="${h}" fill="#f7f8f5"/><rect y="${228 - h * .42}" width="${w}" height="${h * .42}" fill="#123449"/><rect y="${228 - h * .42}" width="${w}" height="${h * .42}" fill="url(#namako)"/><path d="M-14 ${230 - h}l24-34h${w - 20}l24 34z" fill="#123449"/>${[...Array(Math.floor(w / 62))].map((_, i) => `<rect x="${24 + i * 58}" y="${228 - h * .78}" width="22" height="26" fill="#123449"/>`).join('')}</g>`;
+const willow = (x, y) => `<g class="sway" style="transform-origin:${x}px ${y}px"><path d="M${x} 236V${y}" stroke="#123449" stroke-width="9"/>${[-52, -36, -20, -6, 10, 26, 42, 56].map((d, i) => `<path d="M${x} ${y}q${d * .7}-26 ${d} ${58 + (i % 3) * 22}" fill="none" stroke="#1f6a96" stroke-width="6" stroke-linecap="round"/>`).join('')}</g>`;
+const waves = (y, c = '#f7f8f5') => `<g class="flow" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity=".45">${[0, 1].map(r => [...Array(18)].map((_, i) => `<path d="M${-90 + i * 80 + r * 38} ${y + r * 24}q9-7 18 0t18 0"/>`).join('')).join('')}</g>`;
+const SCENES = [
+  // Mt Bizan and its ropeway
+  `<rect width="1200" height="300" fill="#dbe7ec"/><circle cx="850" cy="104" r="50" fill="#dd3f27"/><path d="M0 232q190-86 400-40t420-20 380 30v98H0z" fill="#a9c6d3"/>
+   <path d="M150 300C360 286 500 92 690 92c200 0 300 160 510 180v28z" fill="#1f6a96"/><path d="M322 254L690 86" stroke="#123449" stroke-width="3"/><path d="M666 92v-26h48v26z" fill="#123449"/><path d="M656 68h68l-10-14h-48z" fill="#dd3f27"/>
+   <g fill="#f7f8f5">${[250, 288, 318, 356, 392, 424].map((x, i) => `<rect x="${x}" y="${262 - [16, 34, 20, 40, 26, 14][i]}" width="28" height="60"/>`).join('')}</g><path d="M306 262v-22h32v22z" fill="#123449"/>
+   <g class="gondola"><path d="M322 254v14" stroke="#123449" stroke-width="3"/><rect x="304" y="266" width="36" height="24" rx="6" fill="#dd3f27"/><path d="M310 272h10v8h-10zM324 272h10v8h-10z" fill="#f7f8f5"/></g>`,
+  // Naruto whirlpools under the bridge
+  `<rect width="1200" height="300" fill="#dbe7ec"/><path d="M0 142q130-46 270-16t0 40H0zM1200 142q-120-50-250-20t-10 44h260z" fill="#a9c6d3"/><rect y="146" width="1200" height="154" fill="#1f6a96"/>${waves(170)}
+   <g stroke="#123449" fill="none"><path d="M0 60Q200 108 330 44Q600 132 870 44Q1000 108 1200 60" stroke-width="4"/>${[...Array(25)].map((_, i) => { const x = 352 + i * 20.7, t = (x - 600) / 270; return `<path d="M${x} ${(88 - 44 * t * t).toFixed(1)}V104" stroke-width="1.5"/>`; }).join('')}<path d="M0 106H1200" stroke-width="9"/><path d="M322 190V42M338 190V42M862 190V42M878 190V42" stroke-width="6"/><path d="M322 60h16M322 82h16M862 60h16M862 82h16" stroke-width="5"/></g>
+   <g class="cross"><path d="M-22 98v-8l7-2 5-9h14l7 9 7 2v8z" fill="#dd3f27"/><circle cx="-12" cy="98" r="4.5" fill="#123449"/><circle cx="9" cy="98" r="4.5" fill="#123449"/></g>${whirl(560, 238, 92)}${whirl(790, 206, 46)}${whirl(400, 200, 34)}`,
+  // First sunrise behind Okayama's black castle
+  `<rect width="1200" height="300" fill="#f4cfc6"/><circle class="rise" cx="600" cy="150" r="128" fill="#dd3f27"/><path d="M0 238q160-60 330-22t240 20 260-14 370 6v72H0z" fill="#a9c6d3"/>
+   <path d="M486 268l22-44h184l22 44z" fill="#566a76"/><g fill="#123449"><rect x="516" y="184" width="168" height="42"/>${roof(600, 188, 178)}<rect x="534" y="140" width="132" height="34"/>${roof(600, 146, 142)}<rect x="552" y="98" width="96" height="34"/>${roof(600, 106, 104)}<rect x="570" y="66" width="60" height="28"/>${roof(600, 70, 66, 26)}</g>
+   <g fill="#f7f8f5"><path d="M532 200h136v5H532zM548 154h104v4H548zM566 114h68v4h-68z"/><path d="M584 76h9v12h-9zM607 76h9v12h-9z"/></g>
+   <g fill="#1f6a96"><ellipse cx="350" cy="240" rx="74" ry="30"/><ellipse cx="420" cy="252" rx="50" ry="22"/><ellipse cx="838" cy="246" rx="82" ry="30"/><ellipse cx="910" cy="256" rx="54" ry="20"/></g><rect y="264" width="1200" height="36" fill="#1f6a96"/>${waves(280)}`,
+  // Kurashiki canal
+  `<defs><pattern id="namako" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H22M0 0V22" stroke="#f7f8f5" stroke-width="7"/></pattern></defs><rect width="1200" height="300" fill="#dbe7ec"/><circle cx="930" cy="66" r="34" fill="#dd3f27"/>
+   ${kura(-20, 200, 104)}${kura(196, 150, 84)}${kura(362, 236, 128)}${kura(616, 156, 92)}${kura(790, 220, 116)}${kura(1026, 200, 88)}<rect y="228" width="1200" height="14" fill="#8a9aa3"/><rect y="242" width="1200" height="58" fill="#1f6a96"/>${waves(262)}${willow(600, 118)}${willow(330, 134)}
+   <g class="boat"><path d="M-62 262h124q-10 20-26 20h-72q-18 0-26-20z" fill="#123449"/><path d="M-20 262v-20q0-10 9-10t9 10v20zM14 262v-18q0-10 9-10t9 10v18z" fill="#f7f8f5"/><path d="M-26 234l15-13 15 13zM8 236l15-13 15 13z" fill="#dd3f27"/></g>`,
+  // Flying home over the islands
+  `<rect width="1200" height="300" fill="#dbe7ec"/><circle cx="380" cy="96" r="42" fill="#dd3f27"/><rect y="186" width="1200" height="114" fill="#1f6a96"/>${waves(212)}
+   <g fill="#f7f8f5"><path d="M280 232q40-54 92-46t76 46zM520 206q26-34 58-28t46 28zM690 262q52-70 116-56t96 56zM60 270q50-60 110-44t70 44zM960 216q40-46 84-36t62 36z"/></g><g fill="#a9c6d3"><path d="M280 232q34-14 66-6t102 6zM690 262q60-20 108-10t104 10z"/></g>
+   <path d="M250 176Q560 150 900 34" fill="none" stroke="#123449" stroke-width="3" stroke-dasharray="3 11" stroke-linecap="round"/>
+   <g class="plane"><path d="M-70 4q0-12 16-12H42q26 2 34 14-8 10-30 10h-88q-28 0-28-12z" fill="#f7f8f5" stroke="#123449" stroke-width="4"/><path d="M-64-4l-20-34h20l28 30z" fill="#dd3f27" stroke="#123449" stroke-width="4" stroke-linejoin="round"/><path d="M-8 6l-30 34h20L30 6z" fill="#123449"/><path d="M-28-1h50" stroke="#123449" stroke-width="5" stroke-dasharray="5 7"/></g>`
+];
+export const scene = i => `<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[i] || ''}</svg>`;

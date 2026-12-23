@@ -42,4 +42,10 @@ export const SEED = {};
 T.forEach((title, i) => SEED['day' + i] = { t: 'day', title });
 S.forEach(([day, n, k, tm, ll, q, p, f], i) => SEED['s' + i] = { t: 'stop', day, o: (i + 1) * 10, n, k, tm, ll, q, p, f });
 C.forEach(([g, xs], a) => xs.forEach((x, b) => SEED[`c${a}_${b}`] = { t: 'check', g, x, done: false, o: b }));
-['Sean', '旅伴'].forEach((n, i) => SEED['m' + i] = { t: 'member', n, o: i });
+// Expenses. day: -1 = before the trip, 0-4 = trip days. Known bookings are entered already.
+export const CATS = { stay: '住宿', car: '交通', food: '吃', shop: '買', see: '門票', etc: '其他' };
+[['租車 5 天', 51381, 'JPY', 'car', 0], ['高速費 高松到德島（估）', 2270, 'JPY', 'car', 0], ['Daiwa Roynet 德島站前', 3062, 'TWD', 'stay', 0],
+ ['高速費 鳴門到早島（估）', 4840, 'JPY', 'car', 1], ['Ark Hotel Okayama', 2385, 'TWD', 'stay', 1], ['Dormy Inn 倉敷', 3483, 'TWD', 'stay', 2],
+ ['高速費 早島到高松西（估）', 2910, 'JPY', 'car', 3], ['Comfort Hotel 高松', 2592, 'TWD', 'stay', 3]
+].forEach(([x, amt, cur, k, day], i) => SEED['x' + i] = { t: 'exp', x, amt, cur, k, day, o: i });
+SEED.rate = { t: 'rate', v: 0.208 }; // NT$ per yen: Bank of Taiwan cash selling rate, 2026/12/22

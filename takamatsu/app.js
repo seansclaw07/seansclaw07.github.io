@@ -1,6 +1,8 @@
 import { openSite, myName, newId } from '../lib/sync.js';
-import { SITE_ID, DAYS, KINDS, GROUPS, SEED } from './data.js';
-import { calm, anim, coverCar, mapCar, swipe } from './fx.js?v=4';
+import { SITE_ID, DAYS, KINDS, GROUPS, SEED, CATS } from './data.js?v=5';
+import { calm, anim, tween, coverCar, mapCar, swipe } from './fx.js?v=5';
+import { islands, columns, glyph } from './money.js?v=5';
+import { scene } from './art.js?v=5';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 const list = t => Object.entries(D).filter(([, v]) => v.t === t).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.o ?? 0) - (b.o ?? 0));
@@ -20,6 +22,7 @@ function draw() {
   if (!tabs.children.length) tabs.innerHTML = DAYS.map((d, i) => `<button role="tab" data-day="${i}">${d.d}<small>${d.date === now ? '今天' : d.w}</small></button>`).join('') + '<i class="ink"></i>';
   tabs.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-selected', i === cur));
   tabs.style.setProperty('--i', cur);
+  const art = $('#art'); if (art.dataset.i !== String(cur)) { art.dataset.i = cur; art.innerHTML = scene(cur); }
   drawDay(); drawLists(); drawMoney();
 }
 function keep(root, html) { // re-render without losing what someone is typing; skip it if nothing changed
@@ -51,6 +54,7 @@ function drawDay() {
 function setDay(i, scroll = true) {
   if (i < 0 || i >= DAYS.length) { anim($('#day'), [{ transform: 'none' }, { transform: `translateX(${i < 0 ? 18 : -18}px)` }, { transform: 'none' }], { duration: 260 }); return; }
   const dir = Math.sign(i - cur); cur = i; act = -1; draw(); drive?.(i);
+  if (dir) anim($('#art').firstElementChild, [{ transform: `translateX(${dir * 12}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520 });
   if (dir) [...$('#day').querySelectorAll('h2,.under,.stop')].slice(0, 8).forEach((x, k) => anim(x, [{ opacity: 0, transform: `translateX(${dir * 44}px)` }, { opacity: 1, transform: 'none' }], { delay: k * 35 }));
   if (scroll || $('#plan').getBoundingClientRect().top < 0) $('#plan').scrollIntoView();
 }
@@ -100,27 +104,43 @@ function drawLists() {
   });
   ticked.forEach(id => anim(el.querySelector(`[data-ck="${id}"]`), [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 300 })); ticked.clear();
 }
-export function settle(exps, members) {
-  const out = [];
-  for (const c of ['JPY', 'TWD']) {
-    const es = exps.filter(e => e.cur === c); if (!es.length || !members.length) continue;
-    const bal = Object.fromEntries(members.map(m => [m.id, 0]));
-    es.forEach(e => { const share = e.amt / members.length; members.forEach(m => bal[m.id] -= share); bal[e.who] = (bal[e.who] ?? 0) + e.amt; });
-    const neg = Object.entries(bal).filter(b => b[1] < -.5).sort((a, b) => a[1] - b[1]), pos = Object.entries(bal).filter(b => b[1] > .5).sort((a, b) => b[1] - a[1]);
-    while (neg.length && pos.length) {
-      const v = Math.min(-neg[0][1], pos[0][1]); out.push({ from: neg[0][0], to: pos[0][0], v, c });
-      neg[0][1] += v; pos[0][1] -= v; if (neg[0][1] > -.5) neg.shift(); if (pos[0][1] < .5) pos.shift();
-    }
-  }
-  return out;
+/* ---------- expenses ---------- */
+let show = 'TWD', pick = null, pickDay = null, moneyKey, shown = 0, stopTotal = () => {};
+try { if (localStorage.getItem('show-cur') === 'JPY') show = 'JPY'; } catch {}
+const PDAYS = [{ d: '行前' }, ...DAYS];
+const rate = () => D.rate?.v || 0.208;
+const conv = e => e.cur === show ? e.amt : show === 'TWD' ? e.amt * rate() : e.amt / rate();
+const fmt = (v, short) => short ? (v >= 1e5 ? (v / 1e4).toFixed(1) + '萬' : num(v)) : money(v, show);
+const sum = a => a.reduce((t, e) => t + conv(e), 0);
+function drawMoney(force) {
+  const es = list('exp'), key = JSON.stringify([es, rate(), show, pick, pickDay]); if (key === moneyKey && !force) return; moneyKey = key;
+  if (pick && !es.some(e => e.k === pick)) pick = null;
+  const inDay = e => pickDay === null || e.day === pickDay - 1, inCat = e => !pick || e.k === pick, total = sum(es), big = [...es].sort((a, b) => conv(b) - conv(a))[0];
+  stopTotal(); const a = shown; stopTotal = tween(700, t => { shown = a + (total - a) * t; $('#total').textContent = fmt(shown); });
+  $('#facts').innerHTML = es.length ? `平均一天 ${fmt(total / DAYS.length)}<br>最大一筆是${esc(big.x)}，${fmt(conv(big))}` : '';
+  document.querySelectorAll('[data-cur]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cur === show));
+  $('#rate').textContent = `以 1 日圓 = NT$${rate()} 換算，改匯率`;
+  const left = es.filter(inDay);
+  $('#calm').hidden = left.length > 0;
+  islands($('#isles'), Object.entries(CATS).map(([k, name]) => ({ k, name, v: sum(left.filter(e => e.k === k)) })).filter(d => d.v > 0), { sel: pick, fmt, onPick: k => { pick = pick === k ? null : k; drawMoney(); } });
+  columns($('#bars'), PDAYS.map((d, i) => ({ name: d.d, v: sum(es.filter(e => inCat(e) && e.day === i - 1)) })), { sel: pickDay, fmt, onPick: i => { pickDay = pickDay === i ? null : i; drawMoney(); } });
+  const rows = es.filter(e => inDay(e) && inCat(e)), what = [pickDay !== null && PDAYS[pickDay].d, pick && CATS[pick]].filter(Boolean).join('的');
+  $('#exhead').innerHTML = `<h3>${what || '全部'}明細</h3><b>${fmt(sum(rows))}</b>${what ? '<button class="link" data-all>看全部</button>' : ''}`;
+  $('#exps').innerHTML = PDAYS.map((d, i) => { const r = rows.filter(e => e.day === i - 1); return r.length ? `<li class="dh">${d.d}</li>` + r.map(e => `<li id="${e.id}">${glyph(e.k)}<span>${esc(e.x)}<small>${CATS[e.k]}${e.cur !== show ? `，原價 ${money(e.amt, e.cur)}` : ''}</small></span><b>${fmt(conv(e))}</b><button class="x ed" data-exp="${e.id}" aria-label="編輯${esc(e.x)}">編輯</button></li>`).join('') : ''; }).join('') || '<li class="none">這裡還沒有花費。</li>';
+  flash.forEach(id => { const li = document.getElementById(id); if (li && D[id]?.t === 'exp') { flash.delete(id); anim(li, [{ backgroundColor: '#ffd9d1' }, { backgroundColor: '#ffd9d100' }], { duration: 1800, easing: 'ease-out' }); } });
 }
-function drawMoney() {
-  const ms = list('member'), es = list('exp').reverse(), nm = id => D[id]?.n || '已移除的人', sel = $('#exp [name=who]'), v = sel.value;
-  sel.innerHTML = ms.map(m => `<option value="${m.id}">${esc(m.n)}</option>`).join(''); if (ms.some(m => m.id === v)) sel.value = v;
-  $('#members').innerHTML = `平均分給：${ms.map(m => esc(m.n)).join('、')} <button class="link ed" data-members>改名單</button>`;
-  const r = settle(es, ms);
-  $('#settle').innerHTML = !es.length ? '還沒有花費。加第一筆後，這裡會算出誰要給誰多少。' : r.length ? r.map(x => `${esc(nm(x.from))} 給 ${esc(nm(x.to))} ${money(x.v, x.c)}`).join('<br>') : '兩邊已經打平。';
-  $('#exps').innerHTML = es.map(e => `<li><span>${esc(e.x)}<small>${esc(nm(e.who))} 先付</small></span><b>${money(e.amt, e.cur)}</b><button class="x ed" data-del="${e.id}" aria-label="刪除${esc(e.x)}">刪除</button></li>`).join('');
+const catPick = k => `<fieldset class="cats w"><legend class="l">類別</legend>${Object.entries(CATS).map(([c, name]) => `<label><input type="radio" name="k" value="${c}" ${c === k ? 'checked' : ''}><span>${glyph(c)}${name}</span></label>`).join('')}</fieldset>`;
+const dayOpts = day => PDAYS.map((d, i) => `<option value="${i - 1}" ${i - 1 === day ? 'selected' : ''}>${d.d}</option>`).join('');
+async function editExp(id) {
+  const e = D[id], r = await ask('編輯花費', field('花在哪裡', 'x', e.x, 'required maxlength="80"') + field('金額', 'amt', e.amt, 'half required type="number" min="1" max="99999999" step="1" inputmode="numeric"') +
+    `<label class="h"><span class="l">幣別</span><select name="cur"><option value="JPY" ${e.cur === 'JPY' ? 'selected' : ''}>日圓</option><option value="TWD" ${e.cur === 'TWD' ? 'selected' : ''}>台幣</option></select></label>${catPick(e.k)}<label><span class="l">哪一天</span><select name="day">${dayOpts(e.day)}</select></label>`,
+    '<button class="link" value="del" formnovalidate>刪除這筆</button>');
+  if (!r) return; if (r.act === 'del') return drop(id);
+  flash.add(id); save(() => site.put(id, { x: r.x.trim(), amt: +r.amt, cur: r.cur, k: r.k, day: +r.day }));
+}
+async function editRate() {
+  const r = await ask('改匯率', field('1 日圓等於多少台幣', 'v', rate(), 'required type="number" min="0.05" max="1" step="any" inputmode="decimal"') + '<p class="note">預設是台灣銀行 2026/12/22 的現金賣出匯率。所有人看到的換算都會跟著改。</p>');
+  if (r) save(() => site.put('rate', { t: 'rate', v: +r.v }));
 }
 
 /* ---------- editing ---------- */
@@ -176,15 +196,10 @@ async function editStop(id) {
   const v = { ...s, n: r.n.trim(), tm: r.tm.trim(), k: r.k, day, o, p: r.p.trim(), f: r.f.trim(), q: r.q.trim(), ll: ll.length === 2 && Math.abs(ll[0]) <= 90 && Math.abs(ll[1]) <= 180 ? ll : null };
   const key = id || newId('s'); flash.add(key); save(() => site.put(key, v));
 }
-async function editMembers() {
-  const ms = list('member'), r = await ask('分帳名單', `<label><span class="l">一行一個名字。改名請直接改那一行，順序不要動</span><textarea name="x" required>${esc(ms.map(m => m.n).join('\n'))}</textarea></label>`);
-  if (!r) return; const ns = r.x.split('\n').map(x => x.trim().slice(0, 20)).filter(Boolean); if (!ns.length) return;
-  save(() => Promise.all([...ns.map((n, i) => ms[i]?.n === n ? 0 : site.put(ms[i]?.id || newId('m'), { t: 'member', n, o: i })), ...ms.slice(ns.length).map(m => site.remove(m.id))]));
-}
 async function showLog() {
   const el = $('#log'); el.innerHTML = '<li>讀取中</li>';
   try {
-    const h = await site.history(), name = x => x?.n || x?.title || x?.x || '', kind = { stop: '行程', check: '清單', exp: '花費', cmt: '留言', member: '分帳名單', day: '標題' };
+    const h = await site.history(), name = x => x?.n || x?.title || x?.x || '', kind = { stop: '行程', check: '清單', exp: '花費', cmt: '留言', rate: '匯率', member: '名單', day: '標題' };
     showLog.h = h;
     el.innerHTML = h.map((x, i) => { const v = x.now || x.before, a = !x.before ? '新增' : '修改'; return `<li><span>${esc(x.by || '有人')} ${a}了${kind[v?.t] || ''}「${esc(name(x.before) || name(v))}」<small>${x.at.toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small></span><button class="link" data-back="${i}">${x.before ? '還原到這次修改前' : '取消新增'}</button></li>`; }).join('') || '<li>還沒有人改過。</li>';
   } catch { el.innerHTML = '<li>讀不到紀錄，請確認網路後再按一次。</li>'; }
@@ -197,7 +212,10 @@ document.addEventListener('click', async e => {
   else if ('add' in d) editStop();
   else if ('title' in d) { const i = cur, r = await ask('改標題', field('當天標題', 'title', D['day' + i].title, 'required maxlength="60"')); if (r) save(() => site.put('day' + i, { title: r.title.trim() })); }
   else if (d.del) drop(d.del);
-  else if ('members' in d) editMembers();
+  else if (d.exp) editExp(d.exp);
+  else if (d.cur) { show = d.cur; try { localStorage.setItem('show-cur', show); } catch {} drawMoney(); }
+  else if ('all' in d) { pick = pickDay = null; drawMoney(); }
+  else if (b.id === 'rate') editRate();
   else if (b.id === 'loadlog') showLog();
   else if (d.back) { const x = showLog.h[+d.back]; if (await save(() => site.restore(x.item, x.before), '已還原')) setTimeout(showLog, 900); }
 });
@@ -211,7 +229,7 @@ document.addEventListener('submit', async e => {
   if (!await who()) return;
   if (f.dataset.cmt) { clear(); save(() => site.put(newId('t'), { t: 'cmt', stop: f.dataset.cmt, x: v.x, by: myName.get(), o }), '已留言'); }
   else if (f.dataset.newck) { clear(); save(() => site.put(newId('c'), { t: 'check', g: f.dataset.newck, x: v.x, done: false, o })); }
-  else if (f.id === 'exp') { const w = v.who, c = v.cur; clear(); f.cur.value = c; f.who.value = w; save(() => site.put(newId('e'), { t: 'exp', x: v.x, amt: +v.amt, cur: c, who: w, o })); }
+  else if (f.id === 'exp') { const id = newId('e'); f.x.value = f.amt.value = ''; pick = pickDay = null; flash.add(id); save(() => site.put(id, { t: 'exp', x: v.x, amt: +v.amt, cur: v.cur, k: v.k, day: +v.day, o }), '已記下'); }
 });
 // Shape each type must have; anything else in the database is ignored.
 const str = (...a) => a.every(x => x === undefined || typeof x === 'string'), n = x => typeof x === 'number';
@@ -220,10 +238,11 @@ const SHAPE = {
     && (v.ll == null || (Array.isArray(v.ll) && v.ll.length === 2 && Math.abs(v.ll[0]) <= 90 && Math.abs(v.ll[1]) <= 180)),
   day: v => typeof v.title === 'string',
   check: v => str(v.g, v.x) && !!v.g && n(v.o),
-  exp: v => typeof v.x === 'string' && n(v.amt) && v.amt > 0 && v.amt < 1e9 && ['JPY', 'TWD'].includes(v.cur) && typeof v.who === 'string' && n(v.o),
-  member: v => typeof v.n === 'string' && n(v.o),
+  exp: v => typeof v.x === 'string' && n(v.amt) && v.amt > 0 && v.amt < 1e9 && ['JPY', 'TWD'].includes(v.cur) && Object.hasOwn(CATS, v.k) && Number.isInteger(v.day) && v.day >= -1 && v.day < DAYS.length && n(v.o),
+  rate: v => n(v.v) && v.v >= .05 && v.v <= 1,
   cmt: v => str(v.x, v.by, v.stop) && n(v.o)
 };
+$('#excat').innerHTML = catPick('food'); $('#exp [name=day]').innerHTML = dayOpts(DAYS.findIndex(d => d.date === now));
 const site = openSite({ id: SITE_ID, seed: SEED, valid: v => Object.hasOwn(SHAPE, v.t) && SHAPE[v.t](v), onStatus: status, onChange: d => {
   // once connected, briefly highlight stops that someone just changed
   if (state === 'live') for (const k in d) if (d[k].t === 'stop' && JSON.stringify(d[k]) !== JSON.stringify(D[k])) flash.add(k);
@@ -237,8 +256,9 @@ const site = openSite({ id: SITE_ID, seed: SEED, valid: v => Object.hasOwn(SHAPE
   drive = coverCar();
   if (gap <= 0 && gap > -DAYS.length) drive(cur);
   document.querySelectorAll('.port').forEach(p => p.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') drive(+p.dataset.port); }));
-  swipe($('#day'), s => setDay(cur + s, false));
+  swipe($('#plan'), $('#day'), s => setDay(cur + s, false));
   let wait; const secs = ['plan', 'lists', 'money'].map(i => document.getElementById(i)), dock = [...document.querySelectorAll('.dock a')];
   const onScroll = () => { wait = 0; follow(); let k = -1; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .4) k = i; }); dock.forEach((a, i) => i === k ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); };
   addEventListener('scroll', () => { wait ||= requestAnimationFrame(onScroll); }, { passive: true }); addEventListener('resize', onScroll); onScroll();
+  let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; drawMoney(true); } });
 }
