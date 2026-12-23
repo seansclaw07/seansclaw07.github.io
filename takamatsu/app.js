@@ -42,7 +42,7 @@ function drawDay() {
 function drawMap(ss) {
   if (!window.L) return;
   if (!map) {
-    map = L.map('map', { scrollWheelZoom: false });
+    map = L.map('map', { scrollWheelZoom: false, dragging: !matchMedia('(pointer: coarse)').matches });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
     layer = L.layerGroup().addTo(map);
   }
@@ -107,15 +107,15 @@ async function save(fn, msg = '已儲存') {
   setTimeout(() => done || say(TXT.offline, 4000), 5000);
   return true;
 }
-const field = (l, n, v, a = '') => `<label ${a.includes('half') ? 'class="h"' : ''}><span class="l">${l}</span><input name="${n}" value="${esc(v)}" ${a.replace('half', '')}></label>`;
+const field = (l, n, v, a = '') => `<label ${a.includes('half') ? `class="h${a.includes('tall') ? ' t' : ''}"` : ''}><span class="l">${l}</span><input name="${n}" value="${esc(v)}" ${a.replace(/half|tall/g, '')}></label>`;
 async function editStop(id) {
   const s = id ? D[id] : { t: 'stop', day: cur, k: 'see', o: (stopsOf(cur).at(-1)?.o ?? 0) + 10 };
   const others = stopsOf(s.day).filter(x => x.id !== id), before = id ? [...others].reverse().find(x => x.o < s.o)?.id ?? '' : others.at(-1)?.id ?? '';
   const r = await ask(id ? '編輯這一站' : '加一站',
-    field('名稱', 'n', s.n, 'required maxlength="80"') + field('時間', 'tm', s.tm, 'half maxlength="40"') +
+    field('名稱', 'n', s.n, 'required maxlength="80"') + field('時間', 'tm', s.tm, 'half tall maxlength="40"') +
     `<label class="h"><span class="l">類型</span><select name="k">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}" ${k === s.k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
      <label class="h"><span class="l">哪一天</span><select name="day">${DAYS.map((d, i) => `<option value="${i}" ${i === s.day ? 'selected' : ''}>${d.d}</option>`).join('')}</select></label>
-     <label class="h"><span class="l">排在誰後面（同一天）</span><select name="after"><option value="">當天第一站</option>${others.map(x => `<option value="${x.id}" ${x.id === before ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>
+     <label><span class="l">排在哪站後面</span><select name="after"><option value="">當天第一站</option>${others.map(x => `<option value="${x.id}" ${x.id === before ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>
      <label><span class="l">說明</span><textarea name="p" maxlength="1200">${esc(s.p)}</textarea></label>` +
     field('要注意的事', 'f', s.f, 'maxlength="300"') + field('Google Maps 搜尋字（用日文店名最準）', 'q', s.q, 'maxlength="100"') +
     field('地圖標記座標，可不填（在 Google Maps 按右鍵複製）', 'll', s.ll?.join(', '), 'maxlength="50" placeholder="34.3378, 134.0508"'),
