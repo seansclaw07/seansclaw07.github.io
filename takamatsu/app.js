@@ -1,5 +1,5 @@
 import { openSite, myName, newId } from '../lib/sync.js';
-import { SITE_ID, DAYS, KINDS, GROUPS, SEED, CATS } from './data.js?v=5';
+import { SITE_ID, DAYS, KINDS, GROUPS, SEED, CATS } from './data.js?v=6';
 import { calm, anim, tween, coverCar, mapCar, swipe } from './fx.js?v=5';
 import { islands, columns, glyph } from './money.js?v=5';
 import { scene } from './art.js?v=5';
@@ -35,15 +35,20 @@ function keep(root, html) { // re-render without losing what someone is typing; 
   if (key) { const e = root.querySelector(`[data-keep="${CSS.escape(key)}"]`); if (e) { e.focus({ preventScroll: true }); e.value = v; } }
   return true;
 }
+// A flight named like "JX300 台中到高松" with a time like "08:50 到 12:20" is shown as a boarding pass.
+function pass(s) {
+  const a = s.k === 'fly' && /^(\S+)\s+(.+?)到(.+)$/.exec(s.n), b = a && /(\d{1,2}:\d{2})\D+(\d{1,2}:\d{2})/.exec(s.tm || '');
+  return b ? `<div class="pass"><div><b>${b[1]}</b>${esc(a[2])}</div><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M4 30Q60-6 116 30" fill="none" stroke-dasharray="2 7"/><g transform="translate(60 12)"><path d="M-15 1q0-3 4-3h22q7 0 8 3-2 2-7 2h-22q-5 0-5-2zM-13-1l-5-8h5l7 8zM-2 2l-7 9h5L8 2z"/></g></svg><div><b>${b[2]}</b>${esc(a[3])}</div><span>${esc(a[1])}</span></div>` : '';
+}
 function drawDay() {
   const ss = stopsOf(cur), el = $('#day'), cm = list('cmt');
-  const way = ss.map(s => s.q || s.n);
+  const way = ss.filter(s => s.k !== 'fly').map(s => s.q || s.n);
   const dir = way.length > 1 ? `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(way[0])}&destination=${encodeURIComponent(way.at(-1))}&waypoints=${way.slice(1, -1).slice(0, 9).map(encodeURIComponent).join('%7C')}` : '';
   keep(el, `<h2>${esc(D['day' + cur]?.title)}</h2>
    <div class="under">${dir ? `<a class="link" href="${dir}" target="_blank" rel="noopener">用 Google Maps 開整天路線</a>` : ''}<button class="link ed" data-title>改標題</button><button class="link ed" data-add>加一站</button></div>
    <ol>${ss.map((s, i) => {
     const c = cm.filter(x => x.stop === s.id);
-    return `<li class="stop k-${esc(s.k)}" id="${s.id}"><span class="num">${i + 1}</span><div><div class="when">${esc(s.tm)}${s.tm ? '，' : ''}${KINDS[s.k] || ''}</div><h3>${esc(s.n)}</h3>
+    return `<li class="stop k-${esc(s.k)}" id="${s.id}"><span class="num">${i + 1}</span><div><div class="when">${esc(s.tm)}${s.tm ? '，' : ''}${KINDS[s.k] || ''}</div><h3>${esc(s.n)}</h3>${pass(s)}
      <p>${esc(s.p)}</p>${s.f ? `<p class="warn">注意：${esc(s.f)}</p>` : ''}
      <div class="acts"><a class="link" href="${nav(s)}" target="_blank" rel="noopener">地圖</a><button class="link" data-talk="${s.id}" aria-expanded="${open.has(s.id)}">留言${c.length ? ` ${c.length}` : ''}</button><button class="link ed" data-edit="${s.id}">編輯</button></div>
      ${open.has(s.id) ? `<div class="talk"><ul>${c.map(x => `<li><b>${esc(x.by)}</b>${esc(x.x)} <button class="x ed" data-del="${x.id}">刪除</button></li>`).join('') || '<li>還沒有留言。</li>'}</ul><form class="row ed" data-cmt="${s.id}"><input data-keep="cmt-${s.id}" name="x" required maxlength="500" aria-label="留言" placeholder="寫點什麼"><button class="btn">留言</button></form></div>` : ''}
